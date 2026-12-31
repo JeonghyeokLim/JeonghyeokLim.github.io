@@ -6,8 +6,7 @@ const navLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
 const sections = [...document.querySelectorAll('main section[id]')];
 
 const savedTheme = localStorage.getItem('theme');
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-root.dataset.theme = savedTheme || (prefersDark ? 'dark' : 'light');
+root.dataset.theme = savedTheme || 'dark';
 
 function updateThemeButton() {
   if (!themeToggle) return;
