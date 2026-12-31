@@ -124,8 +124,8 @@ function vehicle(scene,tex){
   }
   front.push({fork,tire:wheel(fork,-.065,0,.071,.052,false),s})
  }
- const goal=ring(scene,.145,0xffb847);
- const path=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineDashedMaterial({color:0xffce73,dashSize:.06,gapSize:.05}));
+ const goal=ring(scene,.145,0xff4269);
+ const path=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineDashedMaterial({color:0xff94aa,dashSize:.06,gapSize:.05}));
  path.frustumCulled=false;scene.add(path);
  function target(x,y){
   const k=Math.max(1,Math.abs(x)/1.14,Math.abs(y)/1.02);
@@ -241,11 +241,10 @@ export async function start({study,body,links,tex,reduced}){
   const mesh=new T.Mesh(new T.PlaneGeometry(i===2?1.22:.42,i===2?.92:.21),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
   scene.add(mesh);return mesh
  });
- const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xff9039,.14,.15);
- arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xff8830,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xff9539});
+ const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xf62b53,.14,.15);
+ arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xf62b53,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xf62b53});
  scene.add(arrow);
  const axisQ=new T.Quaternion(),pt=new V(),buttons=[...study.querySelectorAll('.dots button')];
- let zoom=0;
  let id=-1,clock=0,active=false,paused=reduced.matches,previous=0,raf=0,orbit=0,drag=null;
  let force=0,angle=0,velocity=0,manual=false,stepTime=-1,strength=0,dir=1;
  // The same media is also linked in the bibliography. Only decode visible clips.
@@ -258,7 +257,7 @@ export async function start({study,body,links,tex,reduced}){
  document.querySelectorAll('.paper-video').forEach(v=>clipsInView.observe(v));
  const pause=find('.motion'),hint=find('.instruction');
  function reset(){
-  zoom=clock=orbit=force=angle=velocity=strength=0;stepTime=-1;dir=1;manual=false;drag=null;
+  clock=orbit=force=angle=velocity=strength=0;stepTime=-1;dir=1;manual=false;drag=null;
   amr.reset();video.currentTime=0;
  }
  function playback(){
@@ -279,8 +278,11 @@ export async function start({study,body,links,tex,reduced}){
   find('.method').textContent=action;
   hint.textContent=help;
   const detail=find('.detail');
-  detail.href=['projects/humanoid-motor-primitives.html','https://seokju-lee.github.io/pbf/','https://us03316-1.github.io/physbridge/','projects/caster-aware-amr.html'][n];
-  detail.textContent=n===0?'Related: Motor primitives →':'Project page →';
+  const url={pbf:'https://seokju-lee.github.io/pbf/',physbridge:'https://us03316-1.github.io/physbridge/',msc:'projects/caster-aware-amr.html'}[key];
+  detail.hidden=!url;
+  if(url)detail.href=url;
+  else detail.removeAttribute('href');
+  detail.textContent=url?'Project page →':'';
   if(!reduced.matches)for(const panel of study.querySelectorAll('aside')){
    panel.scrollTop=0;
    panel.animate([{opacity:.4,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:370,easing:'ease-out'})
@@ -295,19 +297,14 @@ export async function start({study,body,links,tex,reduced}){
  function view(){
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   const usable=canvas.clientWidth>900?.51:1;
-  const height=Math.max([2.03,2.53,2.32,1.09+2.04*zoom][id],[2.16,2.2,1.92,1.46+2.58*zoom][id]/(aspect*usable));
+  const height=Math.max([2.03,2.53,2.32,3.13][id],[2.16,2.2,1.92,4.04][id]/(aspect*usable));
   cam.top=height/2;cam.bottom=-cam.top;cam.right=cam.top*aspect;cam.left=-cam.right;cam.updateProjectionMatrix();
   const focus=new V([manual?0:-.225,.42,0,0][id],0,[.61,.75,.61,0][id]);
   if(id===2){
    const u=clamp((clock-2.78)/2,0,1);
    focus.x=-1.12*u*u*(3-2*u);focus.z=.705;
   }
-  if(id===3){
-   focus.copy(amr.base.position);
-   focus.x+=.215*Math.cos(amr.base.rotation.z);focus.y+=.215*Math.sin(amr.base.rotation.z);
-   focus.multiplyScalar(1-zoom);focus.z=.205*(1-zoom);
-  }
-  const az=[1.23,-2.04,1.08,-1.57][id]+orbit,el=[.23,.41,.18,.29+.68*zoom][id];
+  const az=[1.23,-2.04,1.08,-1.57][id]+orbit,el=[.23,.41,.18,.97][id];
 
   cam.position.set(5*Math.cos(az)*Math.cos(el),5*Math.sin(az)*Math.cos(el),5*Math.sin(el)).add(focus);
   cam.lookAt(focus);cam.updateMatrixWorld();
@@ -368,7 +365,6 @@ export async function start({study,body,links,tex,reduced}){
    amr.update(dt);
    keyLight.target.position.copy(amr.base.position);
    keyLight.position.set(3,-4,6).add(amr.base.position);
-   zoom=clamp(zoom+dt*(amr.arrived()?-1.18:2.7),0,1)
   }
   view();
   if(id===3){
@@ -378,7 +374,7 @@ export async function start({study,body,links,tex,reduced}){
    shades[0].visible=shades[1].visible=true;pose(dt)
   }
   renderer.render(scene,cam);
-  if(!paused && !(id===3 && amr.arrived() && zoom===0) && !(manual&&(stepTime>1.2||stepTime<0)&&!force&&Math.abs(angle)+Math.abs(velocity)<.001))wake()
+  if(!paused && !(id===3 && amr.arrived()) && !(manual&&(stepTime>1.2||stepTime<0)&&!force&&Math.abs(angle)+Math.abs(velocity)<.001))wake()
  }
  function scroll(){
   const box=study.getBoundingClientRect(),top=parseFloat(getComputedStyle(lab).top)||0;
