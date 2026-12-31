@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/msc-media.css" />
   <script defer src="assets/script.js"></script>
+  <link rel="stylesheet" href="assets/gait.css" />
+  <script defer src="assets/gait.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,7 +27,7 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#about">About</a>
         <a href="#news">News</a>
-        <a href="#publications">Publication</a>
+        <a href="#publications">Publications</a>
         <a href="#projects">Projects</a>
         <a href="cv.html">CV</a>
         <a href="#contact">Contact</a>
@@ -60,15 +62,24 @@
           <a class="button secondary" href="https://github.com/JeonghyeokLim" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
-      <div class="profile-wrap">
-        <img class="profile-image" src="assets/profile.svg" alt="Portrait of Jeonghyeok Lim" />
-      </div>
+      <figure class="motion" hidden>
+        <figcaption>Humanoid gait <span>Illustration</span></figcaption>
+        <canvas width="960" height="672" role="img" aria-label="Illustrated humanoid walking cycle with earlier poses trailing behind"></canvas>
+        <div class="transport">
+          <button type="button" id="play-gait">Play</button>
+          <input type="range" min="0" max="1000" value="0" aria-label="Gait cycle position">
+          <output aria-live="off">0%</output>
+        </div>
+      </figure>
     </section>
 
     <section id="about" class="section container">
       <div class="section-title">
         <p class="label">ABOUT</p>
         <h2>Research Profile</h2>
+        <div class="profile-wrap">
+        <img class="profile-image" src="assets/profile.svg" alt="Portrait of Jeonghyeok Lim" />
+      </div>
       </div>
       <div class="two-column">
         <div class="prose">
@@ -109,6 +120,26 @@
         <div class="section-title compact-title"><h2>News</h2></div>
         <div class="news-list">
           <article class="news-item">
+            <time datetime="2026-12-11">Dec 11, 2026</time>
+            <p><a href="#pine-paper">PINE</a> is available on <a href="https://arxiv.org/abs/2612.18951" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>RSS</em>.</p>
+          </article>
+          <article class="news-item">
+            <time datetime="2026-12-05">Dec 5, 2026</time>
+            <p><a href="#physbridge-paper">PhysBridge</a> is available on <a href="https://arxiv.org/abs/2612.09024" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>IEEE RA-L</em>.</p>
+          </article>
+          <article class="news-item">
+            <time datetime="2026-12-01">Dec 1, 2026</time>
+            <p><a href="#pbf-paper">Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain</a> is available on <a href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>IEEE RA-L</em>.</p>
+          </article>
+          <article class="news-item">
+            <time datetime="2026-07-03">Jul 3, 2026</time>
+            <p><a href="#adp-paper">ADP</a> is available on <a href="https://arxiv.org/abs/2607.03454" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>ICRA 2027</em>.</p>
+          </article>
+          <article class="news-item">
+            <time datetime="2026">2026</time>
+            <p><a href="#dsr-paper">Learning Humanoid Locomotion via Disentangled State Reconstruction</a> was accepted at <em>ICCAS 2026</em>.</p>
+          </article>
+          <article class="news-item">
             <time datetime="2026-06-21">Jun 21, 2026</time>
             <div>
               <p>
@@ -117,7 +148,7 @@
                 was accepted to <em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) 2026</em>.
               </p>
               <p class="news-authors">
-                Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim<sup>*</sup></strong>,
+                Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim</strong><sup>*</sup>,
                 Keun Ha Choi<sup>†</sup>, and Kyung-Soo Kim<sup>†</sup>
               </p>
             </div>
@@ -128,15 +159,25 @@
     </section>
 
     <section id="publications" class="section container">
-      <div class="section-title compact-title"><h2>Publication</h2></div>
+      <div class="section-title compact-title"><h2>Publications</h2></div>
 
-      <div class="publication-group">
-        <h3>Journal Articles</h3>
-        <div class="empty-state">No journal articles listed yet.</div>
-      </div>
+
 
       <div class="publication-group">
         <h3>Conference Papers</h3>
+        <article class="publication-card paper-entry" id="dsr-paper">
+          <div class="paper-meta"><span>ICCAS 2026</span><small>Accepted</small></div>
+          <div class="publication-content">
+            <h4>Learning Humanoid Locomotion via Disentangled State Reconstruction</h4>
+            <p class="authors">Seokju Lee, <strong>Jeonghyeok Lim</strong>, Jeongtae Lee, Jeonguk Kang, Seungho Han, Dongil Park, and Kyung-Soo Kim</p>
+            <p class="venue"><em>26th International Conference on Control, Automation and Systems, 2026</em></p>
+            <div class="publication-links">
+              <details class="abstract-toggle"><summary>Summary</summary><p>The controller estimates body motion from recent observations and terrain properties from a longer history. Separating these time scales helps a humanoid walk on surfaces with irregular or intermittent contact.</p></details>
+              
+              
+            </div>
+          </div>
+        </article>
         <article id="msc-paper" class="publication-card">
           <div class="publication-media msc-publication-media">
             <img class="msc-publication-image"
@@ -146,7 +187,7 @@
           <div class="publication-content">
             <h4>MSC: Multi-Stage Caster-aware Control Framework with Uncertainty-Aware NMPC and RL-based Execution Layer</h4>
             <p class="authors">
-              Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim<sup>*</sup></strong>,
+              Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim</strong><sup>*</sup>,
               Keun Ha Choi<sup>†</sup>, and Kyung-Soo Kim<sup>†</sup>
             </p>
             <p class="venue"><em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2026</em></p>
@@ -166,8 +207,47 @@
       </div>
 
       <div class="publication-group">
-        <h3>Preprints</h3>
-        <article class="publication-card">
+        <h3>Preprints · Under Review</h3>
+        <article class="publication-card paper-entry" id="pine-paper">
+          <div class="paper-meta"><span>RSS</span><small>Under Review</small></div>
+          <div class="publication-content">
+            <h4>PINE: Learning Humanoid State Estimation from Collocation Points under Physical Constraints</h4>
+            <p class="authors">Seokju Lee, Jeongtae Lee, <strong>Jeonghyeok Lim</strong>, Dongil Park, and Kyung-Soo Kim</p>
+            
+            <div class="publication-links">
+              <details class="abstract-toggle"><summary>Summary</summary><p>PINE trains a humanoid state estimator on individual configurations sampled from a robot model. Contact constraints and inertial kinematics supply the training signal without recorded motion trajectories.</p></details>
+              <a href="https://arxiv.org/abs/2612.18951" target="_blank" rel="noreferrer">arXiv:2612.18951</a> <a href="https://arxiv.org/pdf/2612.18951" target="_blank" rel="noreferrer">PDF</a>
+              
+            </div>
+          </div>
+        </article>
+        <article class="publication-card paper-entry" id="physbridge-paper">
+          <div class="paper-meta"><span>IEEE RA-L</span><small>Under Review</small></div>
+          <div class="publication-content">
+            <h4>PhysBridge: Learning Humanoid Skill Transitions to Target Motion States</h4>
+            <p class="authors">Jeongtae Lee, Seokju Lee, <strong>Jeonghyeok Lim</strong>, Doo-Yeol Koh, and Kyung-Soo Kim</p>
+            
+            <div class="publication-links">
+              <details class="abstract-toggle"><summary>Summary</summary><p>PhysBridge learns how to move from the current state into a target skill. A flow-matching model proposes connecting motions, and a physics-based tracker provides feedback on which transitions the robot can execute.</p></details>
+              <a href="https://arxiv.org/abs/2612.09024" target="_blank" rel="noreferrer">arXiv:2612.09024</a> <a href="https://arxiv.org/pdf/2612.09024" target="_blank" rel="noreferrer">PDF</a>
+              <a href="https://us03316-1.github.io/physbridge/" target="_blank" rel="noreferrer">Project website</a>
+            </div>
+          </div>
+        </article>
+        <article class="publication-card paper-entry" id="pbf-paper">
+          <div class="paper-meta"><span>IEEE RA-L</span><small>Under Review</small></div>
+          <div class="publication-content">
+            <h4>Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain</h4>
+            <p class="authors">Seokju Lee, <strong>Jeonghyeok Lim</strong>, Jeongtae Lee, Byungwook Lee, Dongil Park, and Kyung-Soo Kim</p>
+            
+            <div class="publication-links">
+              <details class="abstract-toggle"><summary>Summary</summary><p>A humanoid can infer the structure of stairs and slopes from successive foot contacts. The filter combines a short history of proprioceptive signals with terrain estimates retained across steps.</p></details>
+              <a href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer">arXiv:2612.02168</a> <a href="https://arxiv.org/pdf/2612.02168" target="_blank" rel="noreferrer">PDF</a>
+              <a href="https://seokju-lee.github.io/pbf/" target="_blank" rel="noreferrer">Project website</a>
+            </div>
+          </div>
+        </article>
+        <article id="adp-paper" class="publication-card">
           <div class="publication-media publication-figure">
             <img id="adp-framework-image" class="publication-figure-img" hidden
               data-image-chunks="assets/figures/adp_1.txt,assets/figures/adp_2.txt,assets/figures/adp_3.txt,assets/figures/adp_4.txt,assets/figures/adp_5.txt,assets/figures/adp_6.txt,assets/figures/adp_7.txt"
@@ -177,9 +257,9 @@
           <div class="publication-content">
             <h4>ADP: Adversarial Dynamics Priors for Physically Grounded Humanoid Locomotion</h4>
             <p class="authors">
-              S. Lee, J. Lee, <strong>J. Lim</strong>, J. Kang, B. Lee, S. Han, K. H. Choi, D. Park, and K. S. Kim
+              Seokju Lee, Jeongtae Lee, <strong>Jeonghyeok Lim</strong>, Jeonguk Kang, Byungwook Lee, Seungho Han, Keun Ha Choi, Dongil Park, and Kyung-Soo Kim
             </p>
-            <p class="venue"><em>ICRA</em> — <em>Under Review</em></p>
+            <p class="venue"><em>ICRA 2027</em> — <em>Under Review</em></p>
             <p class="preprint-line"><em>arXiv preprint arXiv:2607.03454</em></p>
             <div class="publication-links">
               <details class="abstract-toggle">
