@@ -9,14 +9,11 @@
     document.documentElement.dataset.theme = localStorage.getItem('theme') ||
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/msc-media.css" />
   <script defer src="assets/script.js"></script>
-  <link rel="stylesheet" href="assets/gait.css?v=3" />
+  <link rel="stylesheet" href="assets/gait.css?v=4" />
   <script defer src="assets/three.min.js"></script>
   <script defer src="assets/gait.js?v=3"></script>
 </head>
@@ -54,7 +51,6 @@
           <div class="mobile-portrait"><img src="assets/profile.svg" alt="" /></div>
           <section class="intro">
       <div class="intro-text">
-        <p class="label">ROBOTICS · CONTROL · LEARNING</p>
         <h1>Jeonghyeok Lim</h1>
         <p class="position">M.S. Student in Mechanical Engineering at KAIST</p>
         <p class="summary">
@@ -69,14 +65,13 @@
           <a class="button secondary" href="https://github.com/JeonghyeokLim" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
-          <a href="#about" class="scroll-cue"><span aria-hidden="true">↓</span> Scroll to explore</a>
+          <a href="#about" class="scroll-cue"><span aria-hidden="true">↓</span> Research profile</a>
           </section>
         </div>
 
         <section class="biography container" aria-label="Research profile">
 
       <div class="section-title">
-        <p class="label">ABOUT</p>
         <h2>Research Profile</h2>
         <div class="profile-wrap">
         <img class="profile-image" src="assets/profile.svg" alt="Portrait of Jeonghyeok Lim" />
@@ -169,11 +164,10 @@
       <div class="publication-group">
         <h3>Conference Papers</h3>
         <article class="publication-card paper-entry" id="dsr-paper">
-          <div class="paper-meta"><span>ICCAS 2026</span><small>Published</small></div>
           <div class="publication-content">
             <h4>Learning Humanoid Locomotion via Disentangled State Reconstruction</h4>
             <p class="authors">Seokju Lee, <strong>Jeonghyeok Lim</strong>, Jeongtae Lee, Jeonguk Kang, Seungho Han, Dongil Park, and Kyung-Soo Kim</p>
-            <p class="venue"><em>26th International Conference on Control, Automation and Systems, October 2026, pp. 1457–1462</em></p>
+            <p class="venue"><em>26th International Conference on Control, Automation and Systems (ICCAS), October 2026, pp. 1457–1462</em></p>
             <div class="publication-links">
               <details class="abstract-toggle"><summary>[Abs]</summary><p>The controller estimates body motion from recent observations and terrain properties from a longer history. Separating these time scales helps a humanoid walk on surfaces with irregular or intermittent contact.</p></details>
               <a href="https://ieeexplore.ieee.org/document/11813658/" target="_blank" rel="noreferrer">[Paper]</a>
@@ -200,7 +194,7 @@
                   Freely swiveling casters are widely adopted in industrial AMRs/SDVs for their mechanical simplicity and load capacity. However, caster misalignment during low-speed or high-curvature maneuvers induces strong contact nonlinearities, widening the planning-execution gap between commanded (v, ω) and realized motion. Existing caster-aware strategies are highly sensitive to state-estimation reliability, causing unstable execution in uncertain transition regimes. To address this, we present Multi-Stage Caster-aware Control (MSC), a planning-execution integrated hierarchical framework featuring two core mechanisms. First, an uncertainty-aware NMPC (CU-MPC) dynamically schedules caster-aware costs and input regularization using predictive uncertainty to suppress overly aggressive maneuvers. Second, a reinforcement learning-based execution layer estimates and predicts caster states under partial observability, transforming high-level velocity commands into physically executable wheel speeds adapted to current contact conditions. Validations in Isaac Sim and real robots demonstrate that MSC offers a clear comparative advantage over existing decoupled compensation approaches by significantly improving caster-state estimation accuracy, minimizing misalignment, and enhancing tracking robustness in caster-sensitive maneuvers.
                 </p>
               </details>
-              <a href="https://arxiv.org/abs/2610.16199" target="_blank" rel="noreferrer">[arXiv]</a> <a href="https://arxiv.org/pdf/2610.16199" target="_blank" rel="noreferrer">[Paper]</a> <a href="https://ieeexplore.ieee.org/document/11777298/" target="_blank" rel="noreferrer">[IEEE]</a>
+              <a href="https://arxiv.org/abs/2610.16199" target="_blank" rel="noreferrer">[arXiv]</a> <a href="https://ieeexplore.ieee.org/document/11777298/" target="_blank" rel="noreferrer">[Paper]</a>
               <a href="projects/caster-aware-amr.html">[Website]</a>
             </div>
           </div>
@@ -211,11 +205,11 @@
       <div class="publication-group">
         <h3>Preprints · Under Review</h3>
         <article class="publication-card paper-entry" id="pine-paper">
-          <div class="paper-meta"><span>RSS</span><small>Under Review</small></div>
           <div class="publication-content">
             <h4>PINE: Learning Humanoid State Estimation from Collocation Points under Physical Constraints</h4>
             <p class="authors">Seokju Lee, Jeongtae Lee, <strong>Jeonghyeok Lim</strong>, Dongil Park, and Kyung-Soo Kim</p>
             
+            <p class="venue">RSS · Under Review</p>
             <div class="publication-links">
               <details class="abstract-toggle"><summary>[Abs]</summary><p>PINE trains a humanoid state estimator on individual configurations sampled from a robot model. Contact constraints and inertial kinematics supply the training signal without recorded motion trajectories.</p></details>
               <a href="https://arxiv.org/abs/2612.18951" target="_blank" rel="noreferrer">[arXiv]</a> <a href="https://arxiv.org/pdf/2612.18951" target="_blank" rel="noreferrer">[Paper]</a>
@@ -224,11 +218,11 @@
           </div>
         </article>
         <article class="publication-card paper-entry" id="physbridge-paper">
-          <div class="paper-meta"><span>IEEE RA-L</span><small>Under Review</small></div>
           <div class="publication-content">
             <h4>PhysBridge: Learning Humanoid Skill Transitions to Target Motion States</h4>
             <p class="authors">Jeongtae Lee, Seokju Lee, <strong>Jeonghyeok Lim</strong>, Doo-Yeol Koh, and Kyung-Soo Kim</p>
             
+            <p class="venue">IEEE RA-L · Under Review</p>
             <div class="publication-links">
               <details class="abstract-toggle"><summary>[Abs]</summary><p>PhysBridge learns how to move from the current state into a target skill. A flow-matching model proposes connecting motions, and a physics-based tracker provides feedback on which transitions the robot can execute.</p></details>
               <a href="https://arxiv.org/abs/2612.09024" target="_blank" rel="noreferrer">[arXiv]</a> <a href="https://arxiv.org/pdf/2612.09024" target="_blank" rel="noreferrer">[Paper]</a>
@@ -237,11 +231,11 @@
           </div>
         </article>
         <article class="publication-card paper-entry" id="pbf-paper">
-          <div class="paper-meta"><span>IEEE RA-L</span><small>Under Review</small></div>
           <div class="publication-content">
             <h4>Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain</h4>
             <p class="authors">Seokju Lee, <strong>Jeonghyeok Lim</strong>, Jeongtae Lee, Byungwook Lee, Dongil Park, and Kyung-Soo Kim</p>
             
+            <p class="venue">IEEE RA-L · Under Review</p>
             <div class="publication-links">
               <details class="abstract-toggle"><summary>[Abs]</summary><p>A humanoid can infer the structure of stairs and slopes from successive foot contacts. The filter combines a short history of proprioceptive signals with terrain estimates retained across steps.</p></details>
               <a href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer">[arXiv]</a> <a href="https://arxiv.org/pdf/2612.02168" target="_blank" rel="noreferrer">[Paper]</a>
@@ -261,8 +255,8 @@
             <p class="authors">
               Seokju Lee, Jeongtae Lee, <strong>Jeonghyeok Lim</strong>, Jeonguk Kang, Byungwook Lee, Seungho Han, Keun Ha Choi, Dongil Park, and Kyung-Soo Kim
             </p>
-            <p class="venue"><em>ICRA 2027</em> — <em>Under Review</em></p>
-            <p class="preprint-line"><em>arXiv preprint arXiv:2607.03454</em></p>
+            <p class="venue">ICRA 2027 · Under Review</p>
+            <p class="preprint-line"><em>arXiv:2607.03454</em></p>
             <div class="publication-links">
               <details class="abstract-toggle">
                 <summary>[Abs]</summary>
