@@ -102,3 +102,53 @@ body {font-family:Arial,Helvetica,sans-serif}
   .publication-links {column-gap:12px}
 }
 .paper-video {display:block;width:100%;height:auto;object-fit:contain;background:#111}
+
+/* Scroll through four hardware studies without consuming wheel or touch events. */
+#papers {scroll-margin-top:90px}
+.study {height:270svh;margin-inline:calc(50% - min(48vw,740px));position:relative}
+.lab {position:sticky;top:calc(var(--head) + 3svh);background:#0d1726;color:#f1f5fa;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(82svh,790px);padding:0 clamp(16px,2.4vw,42px);overflow:hidden;isolation:isolate}
+.lab nav,.transport {display:flex;align-items:center;gap:clamp(12px,2vw,36px);z-index:1}
+.lab nav {border-bottom:1px solid #ffffff30}
+.lab button {font:inherit;cursor:pointer;color:#bac9df;background:none;border:0;padding:18px 0}
+.lab nav button {border-bottom:2px solid transparent}
+.lab nav button[aria-pressed=true]{border-color:#8bc7ff;color:white}
+.lab a,.lab button:hover {color:#a5d6ff}
+.lab nav a {margin-left:auto;font-size:.94rem}
+.triptych {display:grid;grid-template-columns:24% 52% 24%;align-items:center;min-height:0}
+.experiment,.insight {z-index:1}
+.experiment video {display:block;width:100%;max-height:35svh;object-fit:contain;background:#070b10}
+.experiment div,.instruction {color:#bdcbe1;font-size:14px;margin-top:10px}
+.insight h3 {font-size:clamp(1.4rem,2.25vw,2.35rem);letter-spacing:-.02em;line-height:1.14;margin:0;text-wrap:balance}
+.insight p {color:#d0ddec;line-height:1.55;font-size:clamp(.96rem,1.18vw,1.15rem)}
+.viewport {height:100%;position:relative;min-height:0}
+.viewport canvas {position:absolute;width:100%;height:100%;inset:0;touch-action:pan-y;cursor:grab;outline-offset:-3px;display:block}
+.viewport canvas:active {cursor:grabbing}
+.instruction {position:absolute;bottom:8px;width:100%;text-align:center;pointer-events:none;color:#ebf4ff;text-shadow:0 1px 4px #000}
+.transport {border-top:1px solid #ffffff30;font-size:.95rem}
+.transport input {flex:1;min-width:0;accent-color:#9ad1ff;cursor:pointer}
+.transport button {min-width:45px;padding:12px 0}
+@media(max-width:850px) {
+ .study {margin-inline:calc(50% - 49vw);height:255svh}
+ .lab {height:min(86svh,820px);padding:0 12px;top:var(--head)}
+ .lab nav {font-size:clamp(12px,3.3vw,16px);gap:3vw}
+ .lab nav a {font-size:inherit}
+ .lab nav button {padding:12px 0}
+ .triptych {grid-template-columns:39% 58%;grid-template-rows:minmax(0,1fr) auto;column-gap:3%;padding-bottom:10px}
+ .viewport {grid-area:1/1/2/3}
+ .experiment video {max-height:19svh}
+ .experiment div,.instruction,.insight a {font-size:12px}
+ .insight h3 {font-size:1.05rem}
+ .insight p {font-size:13px;line-height:1.35;margin:6px 0}
+ .experiment div {margin-top:4px}
+}
+@media(max-height:550px) {
+ .study {height:auto}
+ .lab {position:relative;top:auto;height:550px}
+}
+@media(prefers-reduced-motion:reduce) {.study {height:auto}.lab{position:relative;top:auto}}
+.viewport canvas {mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.confidence {position:absolute;top:4%;width:100%;text-align:center;font-size:14px;color:#e1edfc;pointer-events:none}
+.confidence span {display:inline-block;vertical-align:middle;width:30%;height:6px;background:#45546c;margin:0 6px}
+.confidence i {display:block;height:100%;background:#87e3cc;transform-origin:left}
+.confidence small {color:#b1bfd0}

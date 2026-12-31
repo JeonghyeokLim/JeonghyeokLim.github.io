@@ -1,0 +1,317 @@
+// Visual reenactments. Grounded foot targets were solved offline for the G1 rig.
+// Pointer input drives a damped balance model, not the research controller.
+const T=window.THREE, V=T.Vector3, PI=Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const studies=[
+ ['adp','Recovering balance','A disturbance shifts the body away from its stance. A short corrective step brings the feet back under the torso.','Drag left or right to apply force',3],
+ ['pbf','Terrain belief','Dots trace the estimated terrain height. Confidence falls as the ground changes, then recovers as successive estimates agree.','Drag to orbit',6],
+ ['physbridge','From wave to turn','The arm lowers as weight shifts onto the support leg, linking a hand wave to a rapid turn.','Drag to orbit',4],
+ ['msc','Caster-aware navigation','The blue front casters swivel freely. The two rear wheels drive and steer the platform by turning at different speeds.','Click the floor to set a goal',10]
+];
+function solid(parent,geometry,color,x,y,z){
+ const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.59,metalness:.17}));
+ m.position.set(x,y,z);parent.add(m);return m
+}
+function box(p,w,d,h,color,x,y,z){return solid(p,new T.BoxGeometry(w,d,h),color,x,y,z)}
+function disc(p,r,h,color,x,y,z){
+ const m=solid(p,new T.CylinderGeometry(r,r,h,32),color,x,y,z);m.rotation.x=PI/2;return m
+}
+function ring(p,r,color){
+ const m=new T.Mesh(new T.RingGeometry(r*.83,r,48),new T.MeshBasicMaterial({color,side:T.DoubleSide}));
+ p.add(m);return m
+}
+function vehicle(scene){
+ const base=new T.Group(), rear=[],front=[],blue=0x40bbff,ink=0x101a26;
+ scene.add(base);
+ // Open forked nose, with positive trail on both passive pivots.
+ box(base,.4,.48,.105,0xdce5ef,.06,0,.255);
+ box(base,.46,.23,.07,ink,.12,0,.335);
+ box(base,.2,.16,.02,0xffac33,.21,0,.38);
+ disc(base,.076,.065,0x26384a,.005,0,.397);
+ disc(base,.071,.012,blue,.005,0,.43);
+ function wheel(p,x,y,r,width,accent){
+  const hub=new T.Group();p.add(hub);hub.position.set(x,y,r);
+  solid(hub,new T.CylinderGeometry(r,r,width,32),ink,0,0,0);
+  for(const sign of [-1,1]){
+   solid(hub,new T.CylinderGeometry(r*.69,r*.69,.01,24),accent,0,sign*width/2,0);
+   box(hub,.018,.008,r*.56,0xffffff,0,sign*(width/2+.006),r*.29)
+  }
+  return hub
+ }
+ for(const s of [-1,1]){
+  rear.push(wheel(base,0,s*.273,.126,.08,0x94a5b8));
+  box(base,.33,.055,.04,blue,.39,s*.212,.259);
+  const fork=new T.Group();base.add(fork);fork.position.set(.53,s*.212,0);
+  disc(fork,.038,.065,blue,0,0,.224);
+  for(const sign of [-1,1]) box(fork,.034,.014,.155,blue,-.042,sign*.045,.144).rotation.y=.59;
+  box(fork,.057,.107,.024,blue,0,0,.205);
+  front.push({fork,tire:wheel(fork,-.087,0,.083,.069,blue),s});
+ }
+ const goal=ring(scene,.145,0xffb847);
+ const path=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineDashedMaterial({color:0xffce73,dashSize:.06,gapSize:.05}));
+ path.frustumCulled=false;scene.add(path);
+ function target(x,y){
+  const k=Math.max(1,Math.abs(x)/1.14,Math.abs(y)/1.02);
+  goal.position.set(x/k,y/k,.015);
+ }
+ function reset(){
+  base.position.set(-.73,.43,0);base.rotation.z=-1.38;target(.78,-.44);
+  front.forEach(({fork,s})=>fork.rotation.z=s*.8)
+ }
+ function update(dt){
+  const dx=goal.position.x-base.position.x,dy=goal.position.y-base.position.y;
+  const dist=Math.hypot(dx,dy),err=Math.atan2(dy,dx)-base.rotation.z;
+  const w=dist<.018?0:clamp(4*Math.atan2(Math.sin(err),Math.cos(err)),-2.4,2.4);
+  const v=dist<.018?0:Math.min(.72,dist*2.7)*Math.pow(Math.max(0,Math.cos(err)),5);
+  base.rotation.z+=w*dt;
+  base.position.x+=Math.cos(base.rotation.z)*v*dt;base.position.y+=Math.sin(base.rotation.z)*v*dt;
+  rear.forEach(h=>h.rotation.y+=(v-w*h.position.y)*dt/.126);
+  for(const {fork,tire,s} of front){
+   const angle=fork.rotation.z,vx=v-w*.212*s,vy=w*.53;
+   fork.rotation.z+=dt*((vy*Math.cos(angle)-vx*Math.sin(angle))/.087-w);
+   tire.rotation.y+=dt*(vx*Math.cos(angle)+vy*Math.sin(angle))/.083;
+  }
+  const attr=path.geometry.attributes.position;
+  attr.setXYZ(0,base.position.x,base.position.y,.012);attr.setXYZ(1,goal.position.x,goal.position.y,.012);
+  attr.needsUpdate=true;path.computeLineDistances();path.visible=dist>.08;
+ }
+ reset();return {base,reset,update,target,arrived:()=>Math.hypot(base.position.x-goal.position.x,base.position.y-goal.position.y)<.018}
+}
+export async function start({study,body,links,tex,reduced}){
+ const find=s=>study.querySelector(s),canvas=find('canvas'),video=find('video'),lab=find('.lab');
+ try{
+ const clips=await fetch('assets/motions.json?v=7').then(r=>r.json());
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,30);
+ cam.up.set(0,0,1);
+ const robot=body.clone(),nodes=links.map(l=>robot.getObjectByName(l.node.name));
+ nodes[0].position.set(0,0,0);scene.add(robot);
+ scene.add(new T.HemisphereLight(0xe6efff,0x849aba,1.55));
+ for(const [x,y,z,c,p] of [[3,-3,6,0xfff6e4,2.2],[-2,3,4,0xe3efff,3],[2,2,1,0x84bcff,1.1]]){
+  const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
+ }
+ const grid=document.createElement('canvas');grid.width=grid.height=128;
+ const ctx=grid.getContext('2d');
+ ctx.fillStyle='#233449';ctx.fillRect(0,0,128,128);ctx.fillStyle='#2c4056';
+ ctx.fillRect(0,0,64,64);ctx.fillRect(64,64,64,64);
+ ctx.strokeStyle='#516578';ctx.strokeRect(0,0,128,128);
+ const floorMap=new T.CanvasTexture(grid);floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(30,30);floorMap.colorSpace=T.SRGBColorSpace;
+ const floor=new T.Mesh(new T.PlaneGeometry(18,18),new T.MeshBasicMaterial({map:floorMap}));scene.add(floor);
+ scene.fog=new T.Fog(0x0d1726,5.18,8.2);
+ const stairs=new T.Group(),car=new T.Group();scene.add(stairs,car);
+ const amr=vehicle(car);
+ for(let n=1;n<=3;n++){
+  const start=.275*n-.116,end=n===3?2.7:start+.275;
+  const tread=box(stairs,end-start,1.32,.105*n,0x394d62,(end+start)/2,0,.0525*n);
+  tread.material.transparent=true;tread.material.opacity=.82;
+  box(stairs,.016,1.32,.008,0xb7d4ee,start+.008,0,.105*n);
+ }
+ // Schematic 11 x 17 height field, 10 cm spacing. Replayable while scrubbing.
+ // Sample in world coordinates so the previous estimate is motion-aligned.
+ const dots=new T.InstancedMesh(new T.SphereGeometry(.018,8,6),new T.MeshBasicMaterial(),187);
+ dots.frustumCulled=false;stairs.add(dots);
+ const marker=new T.Matrix4(),color=new T.Color(),low=new T.Color(0x518cff),high=new T.Color(0xffce57);
+ const meter=document.createElement('div');
+ meter.className='confidence';meter.innerHTML='Confidence <span><i></i></span> <small>schematic</small>';
+ find('.viewport').append(meter);
+ function estimate(x,y,t){
+  let h=0;
+  for(let i=0;i<3;i++){
+   const seen=clamp((t-.7-i*.77)/1.17,0,1);
+   const edge=.159+.275*i+.064*(1-seen)*Math.cos(y*4+t*2);
+   const slope=.033+.14*(1-seen);
+   const blend=clamp(.5+(x-edge)/slope,0,1);
+   h+=.105*seen*seen*(3-2*seen)*blend
+  }
+  return h
+ }
+ function mapTerrain(t){
+  let delta=0;
+  for(let i=0;i<187;i++){
+   const dx=(i%17-8)*.1,x=robot.position.x+dx,y=robot.position.y+(Math.floor(i/17)-5)*.1;
+   const z=estimate(x,y,t);
+   if(dx>0)delta+=Math.abs(z-estimate(x,y,t-.43));
+   dots.setMatrixAt(i,marker.makeTranslation(x,y,z+.035));
+   dots.setColorAt(i,color.copy(low).lerp(high,clamp(z/.315,0,1)))
+  }
+  dots.instanceMatrix.needsUpdate=dots.instanceColor.needsUpdate=true;
+  meter.querySelector('i').style.transform='scaleX('+(1/(1+delta*1.26))+')'
+ }
+ const shades=[0,1,2].map(i=>{
+  const mesh=new T.Mesh(new T.PlaneGeometry(i===2?1.22:.42,i===2?.92:.21),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+  scene.add(mesh);return mesh
+ });
+ const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xff9039,.14,.15);
+ arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xff8830,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xff9539});
+ scene.add(arrow);
+ const axisQ=new T.Quaternion(),pt=new V(),buttons=[...study.querySelectorAll('nav button')];
+ let id=-1,clock=0,active=false,paused=reduced.matches,previous=0,raf=0,orbit=0,drag=null;
+ let force=0,angle=0,velocity=0,manual=false,stepTime=-1,strength=0,dir=1;
+ // The same media is also linked in the bibliography. Only decode visible clips.
+ const clipsInView=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting)target.pause();
+   else if(!reduced.matches)target.play().catch(()=>{});
+  }
+ });
+ document.querySelectorAll('.paper-video').forEach(v=>clipsInView.observe(v));
+ const range=find('input'),pause=find('.pause'),hint=find('.instruction');
+ function reset(){
+  clock=orbit=force=angle=velocity=strength=0;stepTime=-1;dir=1;manual=false;drag=null;
+  amr.reset();video.currentTime=0;
+ }
+ function playback(){
+  pause.textContent=paused?'Play':'Pause';
+  if(active&&!paused&&!document.hidden){ video.play().catch(()=>{});wake() }else video.pause()
+ }
+ function select(n){
+  if(id===n)return;
+  id=n;const [key,title,desc,help]=studies[n];
+  meter.hidden=n!==1;robot.visible=n!==3;stairs.visible=n===1;car.visible=n===3;
+  find('h3').textContent=title;find('p').textContent=desc;hint.textContent=help;
+  canvas.setAttribute('aria-label',title+'. '+help);canvas.style.cursor=n===3?'crosshair':'grab';
+  find('.insight a').href='#'+key+'-paper';
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  video.preload="metadata";video.src=document.querySelector('#'+key+'-paper video').src;
+  range.disabled=n===3;range.style.visibility=n===3?'hidden':'visible';
+  paused=reduced.matches;reset();playback();wake()
+ }
+ function view(){
+  const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  const height=Math.max([1.96,2.53,2.06,3.5][id],[2.25,2.2,1.89,4.02][id]/aspect);
+  cam.top=height/2;cam.bottom=-cam.top;cam.right=cam.top*aspect;cam.left=-cam.right;cam.updateProjectionMatrix();
+  const focus=new V([manual?0:-.225,.42,0,0][id],0,[.61,.75,.61,0][id]);
+  const az=[1.23,-2.04,-.52,-1.57][id]+orbit,el=[.23,.41,.22,1][id];
+
+  cam.position.set(5*Math.cos(az)*Math.cos(el),5*Math.sin(az)*Math.cos(el),5*Math.sin(el)).add(focus);
+  cam.lookAt(focus);cam.updateMatrixWorld();
+ }
+ function pose(dt){
+  let input=0,key=id+1,t=clock,gain=1;
+  if(id===0){
+   if(manual){
+    // Sagittal spring-damper under the current pointer load, with a capture-step threshold.
+    velocity+=(force*8-42*angle-8*velocity)*dt;angle+=velocity*dt;
+    if(stepTime<0&&Math.abs(angle+.135*velocity)>.094){
+     const capture=angle+.135*velocity;
+     dir=Math.sign(capture);strength=clamp(Math.abs(capture)*3.7,.32,1);stepTime=0
+    }
+    if(stepTime>=0){
+     stepTime+=dt;
+     if(stepTime<.22)strength=Math.max(strength,clamp(Math.abs(angle+.135*velocity)*4.4,0,1));
+    }
+    key=dir;t=Math.max(0,stepTime);gain=strength;input=force;
+   }else{
+    t=Math.max(0,clock-1.96);
+    input=clock>1.8&&clock<2.21?Math.sin((clock-1.8)*PI/.41):0
+   }
+  }
+  const seq=clips[key],phase=Math.min(seq.length-1.00001,t*14),j=Math.floor(phase),f=phase-j;
+  const q=k=>seq[0][k]+gain*(seq[j][k]*(1-f)+seq[j+1][k]*f-seq[0][k]);
+  const lean=id===0&&manual?angle:0;
+  robot.position.set(q(0)-.64*Math.sin(lean),q(1),q(2)-.64*(1-Math.cos(lean)));
+  robot.rotation.set(0,q(4)-lean,q(3),'ZYX');
+  for(let i=1;i<nodes.length;i++){
+   const {axis,rest}=links[i];
+   nodes[i].quaternion.copy(rest).multiply(axisQ.setFromAxisAngle(axis,q(i+4)+([5,11].includes(i)?lean:0)))
+  }
+  robot.updateMatrixWorld(true);
+  if(id===1)mapTerrain(clock);
+  for(let i=0;i<2;i++){
+   nodes[6+6*i].getWorldPosition(pt);
+   const ground=id===1?.105*clamp(Math.floor((pt.x+.116)/.275),0,3):0;
+   shades[i].position.set(pt.x+.03,pt.y,ground+.005);
+   shades[i].material.opacity=clamp(1-6*(pt.z-ground-.035),0,1)
+  }
+  shades[2].visible=id!==1;shades[2].position.set(robot.position.x,0,.003);
+  arrow.visible=Math.abs(input)>.02;
+  if(arrow.visible){
+   const length=.18+.38*Math.abs(input),sign=Math.sign(input);
+   arrow.position.copy(robot.position);arrow.position.z+=.08;arrow.position.x+=sign*(length+.085);
+   arrow.setDirection(pt.set(-sign,0,0));arrow.setLength(length,.135,.13);
+   shaft.scale.y=length-.119;shaft.position.y=shaft.scale.y/2
+  }
+ }
+ function wake(){if(active&&!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
+ function draw(now){
+  raf=0;if(!active||document.hidden||id<0)return;
+  if(!paused&&now-previous<30){wake();return}
+  const dt=paused?0:Math.min(.1,(now-previous)/1000);previous=now;
+  if(!paused&&!manual&&id!==3)clock=video.readyState>=2&&!video.paused?video.currentTime:(clock+dt)%studies[id][4];
+  range.value=manual?clamp(stepTime,0,1.1)*1000/1.1:clock/studies[id][4]*1000;
+  view();
+  if(id===3){
+   arrow.visible=false;shades[0].visible=shades[1].visible=false;shades[2].visible=true;
+   amr.update(dt);shades[2].position.copy(amr.base.position);shades[2].position.z=.003
+  }else{
+   shades[0].visible=shades[1].visible=true;pose(dt)
+  }
+  renderer.render(scene,cam);
+  if(!paused && !(id===3 && amr.arrived()) && !(manual&&(stepTime>1.2||stepTime<0)&&!force&&Math.abs(angle)+Math.abs(velocity)<.001))wake()
+ }
+ function scroll(){
+  const box=study.getBoundingClientRect(),top=parseFloat(getComputedStyle(lab).top)||0;
+  const distance=box.height-lab.offsetHeight;
+  if(distance>2) select(clamp(Math.round((top-box.top)/distance*3),0,3));
+  else if(id<0)select(0)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const distance=study.offsetHeight-lab.offsetHeight;
+  if(distance>2)window.scrollBy({top:study.getBoundingClientRect().top-parseFloat(getComputedStyle(lab).top)+distance*i/3,behavior:'instant'});
+  select(i)
+ });
+ const visibility=new IntersectionObserver(([entry])=>{
+  active=entry.isIntersecting;
+  if(active){scroll();window.addEventListener('scroll',scroll,{passive:true})}
+  else window.removeEventListener('scroll',scroll);
+  playback()
+ });
+ visibility.observe(lab);
+ new ResizeObserver(()=>{
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.4));
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  if(active){scroll();wake()}
+ }).observe(canvas);
+ document.addEventListener('visibilitychange',playback);
+ pause.onclick=()=>{paused=!paused;playback();wake()};
+ find('.restart').onclick=()=>{reset();wake()};
+ range.oninput=()=>{paused=true;manual=false;force=0;clock=range.value/1000*studies[id][4];video.currentTime=clock;playback();wake()};
+ video.onplay=()=>{if(active&&paused){paused=false;playback()}};
+ video.onpause=()=>{if(active&&!document.hidden&&video.readyState>=2&&video.paused&&!paused){paused=true;pause.textContent='Play'}};
+ video.onloadedmetadata=()=>{if(paused&&clock>0)video.currentTime=clock};
+ video.onseeked=()=>{if(paused&&!manual&&video.seekable.length&&video.seekable.end(0)>0){clock=video.currentTime;wake()}};
+ function resume(){paused=false;playback();wake()}
+ function disturb(){
+  if(!manual||stepTime>1.2){angle=velocity=strength=0;stepTime=-1}
+  manual=true;resume()
+ }
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  if(id===3){
+   const bounds=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+   ray.setFromCamera({x:2*(e.clientX-bounds.left)/bounds.width-1,y:1-2*(e.clientY-bounds.top)/bounds.height},cam);
+   if(ray.ray.intersectPlane(new T.Plane(new V(0,0,1),0),pt)){amr.target(pt.x,pt.y);resume()}
+   return
+  }
+  if(id===0)disturb();
+  canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,orbit}
+ };
+ canvas.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return;
+  const dx=(e.clientX-drag.x)/canvas.clientWidth;
+  if(id===0)force=clamp(dx*4,-1,1);else orbit=drag.orbit-dx*PI*2;
+  wake()
+ };
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drag=null;force=0};
+ canvas.onkeydown=e=>{
+  const sign=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+  if(!sign)return;
+  e.preventDefault();
+  if(id===0){if(!e.repeat)disturb();force=sign*.85}
+  else if(id===3){amr.target(sign*.91,-.56);resume()}
+  else orbit+=sign*.18;
+  wake()
+ };
+ canvas.onblur=canvas.onkeyup=()=>{force=0}
+ }catch(e){study.hidden=true;throw e}
+}

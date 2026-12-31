@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/msc-media.css" />
   <script defer src="assets/script.js"></script>
-  <link rel="stylesheet" href="assets/gait.css?v=6" />
+  <link rel="stylesheet" href="assets/gait.css?v=7" />
   <script defer src="assets/three.min.js"></script>
-  <script defer src="assets/gait.js?v=3"></script>
+  <script defer src="assets/gait.js?v=7"></script>
 </head>
 <body>
   <header class="site-header">
@@ -161,6 +161,32 @@
     <section id="publications" class="section container">
       <div class="section-title compact-title"><h2>Publications</h2></div>
 
+      <div class="study" hidden>
+        <div class="lab">
+          <nav aria-label="Research demonstrations">
+            <button>ADP</button><button>PBF</button><button>PhysBridge</button><button>MSC</button>
+            <a href="#papers">All papers ↓</a>
+          </nav>
+          <div class="triptych">
+            <div class="experiment">
+              <video muted loop playsinline controls preload="none" aria-label="Hardware experiment"></video>
+              <div>Hardware experiment</div>
+            </div>
+            <div class="viewport">
+              <canvas tabindex="0"></canvas>
+              <div class="instruction"></div>
+            </div>
+            <div class="insight">
+              <h3></h3><p></p><a>View paper ↓</a>
+            </div>
+          </div>
+          <div class="transport">
+            <button class="pause">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Scene time">
+            <button class="restart">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div id="papers"></div>
       <div class="publication-group">
         <h3>Conference Papers</h3>
         <article class="publication-card paper-entry" id="dsr-paper">

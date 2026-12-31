@@ -80,6 +80,7 @@
   const links=[];
   for (const link of rig) {
     const node = new T.Group();
+    node.name=link.name;
     node.position.fromArray(link.pos);
     (links[link.parent]?.node || body).add(node);
     links.push({ node, rest:new T.Quaternion().fromArray(link.q), axis:link.axis && new T.Vector3(...link.axis) });
@@ -157,4 +158,15 @@
   canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;panel.classList.remove('ready')});
   layout();
   panel.classList.add('ready');
+  const study=document.querySelector('.study');
+  if (!study) return;
+  // Defer the demos and trajectories until the bibliography approaches the viewport.
+  const near = new IntersectionObserver(entries=>{
+    if (!entries[0].isIntersecting) return;
+    near.disconnect();
+    import('./study.js?v=7').then(m=>m.start({study,body,links,tex,reduced})).catch(e=>{study.hidden=true;console.warn(e)});
+  },{rootMargin:'600px'});
+  near.observe(study);
+  study.hidden=false;
+  if(location.hash.match(/^#(papers|projects|contact|[a-z]+-paper)$/)) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
 })().catch(error=>console.warn('Using the static G1 silhouette.',error));
