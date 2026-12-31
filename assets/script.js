@@ -38,18 +38,30 @@ menuToggle?.addEventListener('click', () => {
 });
 
 if (sections.length && navLinks.length) {
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
-        });
-      });
-    },
-    { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
-  );
-  sections.forEach((section) => sectionObserver.observe(section));
+  const biography=document.querySelector('.biography');
+  let scheduled=false;
+  function syncNavigation(){
+    scheduled=false;
+    const y=window.innerHeight*.4;
+    const current=sections.find(section=>{
+      const rect=section.getBoundingClientRect();
+      return rect.top<=y && rect.bottom>y;
+    });
+    let id=current?.id;
+    if(!id && biography){
+      const rect=biography.getBoundingClientRect();
+      if(rect.top<=y && rect.bottom>y && rect.right>innerWidth*.5)id='about';
+    }
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)id=sections.at(-1).id;
+    navLinks.forEach(link=>link.classList.toggle('active',link.hash==='#'+id));
+  }
+  function requestNavigation(){
+    if(!scheduled){scheduled=true;requestAnimationFrame(syncNavigation)}
+  }
+  window.addEventListener('scroll',requestNavigation,{passive:true});
+  window.addEventListener('resize',requestNavigation);
+  new ResizeObserver(requestNavigation).observe(document.body);
+  requestNavigation();
 }
 
 async function loadChunkedImage(image) {

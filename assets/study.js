@@ -2,6 +2,12 @@
 // Pointer input drives a damped balance model, not the research controller.
 const T=window.THREE, V=T.Vector3, PI=Math.PI;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const features=[
+ ['ADP','A sudden impact knocks the G1 off balance. Watch how it steps back to recover.','Adversarial Dynamics Priors encourage physically plausible motion by learning from contact forces, momentum and center-of-mass motion.','Try a light tug, then a stronger one. The arrow follows your drag and disappears when you let go.'],
+ ['PBF','The G1 climbs stairs using its own motion and joint measurements to estimate the ground beneath it.','Persistent Belief Filtering aligns successive terrain estimates as the robot moves. Each dot represents a height estimate in an 11 × 17 grid.','The confidence bar reflects agreement over time. Watch it dip as the robot reaches the first step.'],
+ ['PhysBridge','A wave ends in a fast turn. The challenge is entering the second motion at the right instant.','PhysBridge learns short transitions between skills from attempts in simulation. It can enter a target motion partway through a skill.','Watch the shift in weight as the arm comes down and the feet pivot.'],
+ ['MSC','An industrial mobile robot follows a goal while two passive casters swivel into alignment.','The rear wheels steer by turning at different speeds. The blue front casters trail their pivots, so their orientation depends on the previous maneuver.','Choose a new goal behind the vehicle to see how the casters react to a change in direction.']
+];
 const studies=[
  ['adp','Recovering balance','A disturbance shifts the body away from its stance. A short corrective step brings the feet back under the torso.','Drag left or right to apply force',3],
  ['pbf','Terrain belief','Dots trace the estimated terrain height. Confidence falls as the ground changes, then recovers as successive estimates agree.','Drag to orbit',6],
@@ -84,6 +90,12 @@ export async function start({study,body,links,tex,reduced}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,30);
  cam.up.set(0,0,1);
+ const sky=find('.viewport');
+ for(let i=0;i<42;i++){
+  const dot=document.createElement('i');dot.className='spark';
+  dot.style.cssText='left:'+(23+(i*37.78)%54)+'%;top:'+(4+(i*19.37)%51)+'%;opacity:'+(0.22+(i%6)*.11)+';filter:blur('+(i%4)*.57+'px);animation-delay:'+(-i*.77)+'s';
+  sky.prepend(dot)
+ }
  const robot=body.clone(),nodes=links.map(l=>robot.getObjectByName(l.node.name));
  nodes[0].position.set(0,0,0);scene.add(robot);
  scene.add(new T.HemisphereLight(0xe6efff,0x849aba,1.55));
@@ -92,12 +104,16 @@ export async function start({study,body,links,tex,reduced}){
  }
  const grid=document.createElement('canvas');grid.width=grid.height=128;
  const ctx=grid.getContext('2d');
- ctx.fillStyle='#233449';ctx.fillRect(0,0,128,128);ctx.fillStyle='#2c4056';
+ ctx.fillStyle='#171d27';ctx.fillRect(0,0,128,128);ctx.fillStyle='#202833';
  ctx.fillRect(0,0,64,64);ctx.fillRect(64,64,64,64);
- ctx.strokeStyle='#516578';ctx.strokeRect(0,0,128,128);
+ ctx.strokeStyle='#3d4752';ctx.strokeRect(0,0,128,128);
  const floorMap=new T.CanvasTexture(grid);floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(30,30);floorMap.colorSpace=T.SRGBColorSpace;
  const floor=new T.Mesh(new T.PlaneGeometry(18,18),new T.MeshBasicMaterial({map:floorMap}));scene.add(floor);
- scene.fog=new T.Fog(0x0d1726,5.18,8.2);
+ floor.material.transparent=true;
+ floor.material.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n gl_FragColor.a *= 1.0 - smoothstep(5.2,7.3,vFogDepth);');
+ };
+ scene.fog=new T.Fog(0x090c12,5.18,8.2);
  const stairs=new T.Group(),car=new T.Group();scene.add(stairs,car);
  const amr=vehicle(car);
  for(let n=1;n<=3;n++){
@@ -144,7 +160,7 @@ export async function start({study,body,links,tex,reduced}){
  const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xff9039,.14,.15);
  arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xff8830,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xff9539});
  scene.add(arrow);
- const axisQ=new T.Quaternion(),pt=new V(),buttons=[...study.querySelectorAll('nav button')];
+ const axisQ=new T.Quaternion(),pt=new V(),buttons=[...study.querySelectorAll('.dots button')];
  let id=-1,clock=0,active=false,paused=reduced.matches,previous=0,raf=0,orbit=0,drag=null;
  let force=0,angle=0,velocity=0,manual=false,stepTime=-1,strength=0,dir=1;
  // The same media is also linked in the bibliography. Only decode visible clips.
@@ -155,30 +171,45 @@ export async function start({study,body,links,tex,reduced}){
   }
  });
  document.querySelectorAll('.paper-video').forEach(v=>clipsInView.observe(v));
- const range=find('input'),pause=find('.pause'),hint=find('.instruction');
+ const pause=find('.motion'),hint=find('.instruction');
  function reset(){
   clock=orbit=force=angle=velocity=strength=0;stepTime=-1;dir=1;manual=false;drag=null;
   amr.reset();video.currentTime=0;
  }
  function playback(){
-  pause.textContent=paused?'Play':'Pause';
+  pause.textContent=paused?'Motion on':'Motion off';
   if(active&&!paused&&!document.hidden){ video.play().catch(()=>{});wake() }else video.pause()
  }
  function select(n){
   if(id===n)return;
   id=n;const [key,title,desc,help]=studies[n];
   meter.hidden=n!==1;robot.visible=n!==3;stairs.visible=n===1;car.visible=n===3;
-  find('h3').textContent=title;find('p').textContent=desc;hint.textContent=help;
+  const [label,short,method,action]=features[n];
+  const paper=document.getElementById(key+'-paper');
+  find('.experiment h3').textContent=paper.querySelector('h4').textContent;
+  find('.experiment p').textContent=short;
+  find('.insight .eyebrow').textContent='0'+(n+1)+'   /   '+label;
+  find('.insight h3').textContent=title;
+  find('.insight p').textContent=method;
+  find('.method').textContent=action;
+  hint.textContent=help;
+  const detail=find('.detail');
+  detail.href=['projects/humanoid-motor-primitives.html','https://seokju-lee.github.io/pbf/','https://us03316-1.github.io/physbridge/','projects/caster-aware-amr.html'][n];
+  detail.textContent=n===0?'Related: Motor primitives →':'Project page →';
+  if(!reduced.matches)for(const panel of study.querySelectorAll('aside')){
+   panel.scrollTop=0;
+   panel.animate([{opacity:.4,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:370,easing:'ease-out'})
+  }
   canvas.setAttribute('aria-label',title+'. '+help);canvas.style.cursor=n===3?'crosshair':'grab';
-  find('.insight a').href='#'+key+'-paper';
+  find('.experiment a').href='#'+key+'-paper';
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
   video.preload="metadata";video.src=document.querySelector('#'+key+'-paper video').src;
-  range.disabled=n===3;range.style.visibility=n===3?'hidden':'visible';
   paused=reduced.matches;reset();playback();wake()
  }
  function view(){
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-  const height=Math.max([1.96,2.53,2.06,3.5][id],[2.25,2.2,1.89,4.02][id]/aspect);
+  const usable=canvas.clientWidth>900?.51:1;
+  const height=Math.max([2.03,2.53,2.18,3.5][id],[2.16,2.2,1.89,4.02][id]/(aspect*usable));
   cam.top=height/2;cam.bottom=-cam.top;cam.right=cam.top*aspect;cam.left=-cam.right;cam.updateProjectionMatrix();
   const focus=new V([manual?0:-.225,.42,0,0][id],0,[.61,.75,.61,0][id]);
   const az=[1.23,-2.04,-.52,-1.57][id]+orbit,el=[.23,.41,.22,1][id];
@@ -238,7 +269,6 @@ export async function start({study,body,links,tex,reduced}){
   if(!paused&&now-previous<30){wake();return}
   const dt=paused?0:Math.min(.1,(now-previous)/1000);previous=now;
   if(!paused&&!manual&&id!==3)clock=video.readyState>=2&&!video.paused?video.currentTime:(clock+dt)%studies[id][4];
-  range.value=manual?clamp(stepTime,0,1.1)*1000/1.1:clock/studies[id][4]*1000;
   view();
   if(id===3){
    arrow.visible=false;shades[0].visible=shades[1].visible=false;shades[2].visible=true;
@@ -256,10 +286,13 @@ export async function start({study,body,links,tex,reduced}){
   else if(id<0)select(0)
  }
  buttons.forEach((b,i)=>b.onclick=()=>{
+  if(i===id){reset();wake();return}
   const distance=study.offsetHeight-lab.offsetHeight;
   if(distance>2)window.scrollBy({top:study.getBoundingClientRect().top-parseFloat(getComputedStyle(lab).top)+distance*i/3,behavior:'instant'});
   select(i)
  });
+ find('.prev').onclick=()=>buttons[(id+3)%4].click();
+ find('.next').onclick=()=>buttons[(id+1)%4].click();
  const visibility=new IntersectionObserver(([entry])=>{
   active=entry.isIntersecting;
   if(active){scroll();window.addEventListener('scroll',scroll,{passive:true})}
@@ -268,16 +301,14 @@ export async function start({study,body,links,tex,reduced}){
  });
  visibility.observe(lab);
  new ResizeObserver(()=>{
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.4));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.35,1550/canvas.clientWidth));
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
   if(active){scroll();wake()}
  }).observe(canvas);
  document.addEventListener('visibilitychange',playback);
  pause.onclick=()=>{paused=!paused;playback();wake()};
- find('.restart').onclick=()=>{reset();wake()};
- range.oninput=()=>{paused=true;manual=false;force=0;clock=range.value/1000*studies[id][4];video.currentTime=clock;playback();wake()};
  video.onplay=()=>{if(active&&paused){paused=false;playback()}};
- video.onpause=()=>{if(active&&!document.hidden&&video.readyState>=2&&video.paused&&!paused){paused=true;pause.textContent='Play'}};
+ video.onpause=()=>{if(active&&!document.hidden&&video.readyState>=2&&video.paused&&!paused){paused=true;pause.textContent='Motion on'}};
  video.onloadedmetadata=()=>{if(paused&&clock>0)video.currentTime=clock};
  video.onseeked=()=>{if(paused&&!manual&&video.seekable.length&&video.seekable.end(0)>0){clock=video.currentTime;wake()}};
  function resume(){paused=false;playback();wake()}
@@ -298,7 +329,7 @@ export async function start({study,body,links,tex,reduced}){
  };
  canvas.onpointermove=e=>{
   if(!drag||!e.isPrimary)return;
-  const dx=(e.clientX-drag.x)/canvas.clientWidth;
+  const dx=(e.clientX-drag.x)/Math.min(canvas.clientWidth,660);
   if(id===0)force=clamp(dx*4,-1,1);else orbit=drag.orbit-dx*PI*2;
   wake()
  };

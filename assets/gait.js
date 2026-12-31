@@ -7,13 +7,6 @@
   const frame = story.querySelector('.sequence');
   const cover = story.querySelector('.cover');
   const profile = story.querySelector('.biography');
-  const about = document.querySelector('.site-nav a[href="#about"]');
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
-      document.querySelectorAll('.site-nav a.active').forEach(a=>a.classList.remove('active'));
-    }
-    about?.classList.toggle('active',entry.isIntersecting);
-  }, {rootMargin:'-35% -40% -55% -40%'}).observe(profile);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = x => Math.max(0, Math.min(1,x));
   let rigDraw, rigResize, width, span, lead, trail, header, raf=0;
@@ -164,9 +157,9 @@
   const near = new IntersectionObserver(entries=>{
     if (!entries[0].isIntersecting) return;
     near.disconnect();
-    import('./study.js?v=7').then(m=>m.start({study,body,links,tex,reduced})).catch(e=>{study.hidden=true;console.warn(e)});
+    import('./study.js?v=8').then(m=>m.start({study,body,links,tex,reduced})).catch(e=>{study.hidden=true;console.warn(e)});
   },{rootMargin:'600px'});
   near.observe(study);
   study.hidden=false;
-  if(location.hash.match(/^#(papers|projects|contact|[a-z]+-paper)$/)) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+  if(location.hash.match(/^#(papers|projects|publications|contact|[a-z]+-paper)$/)) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
 })().catch(error=>console.warn('Using the static G1 silhouette.',error));

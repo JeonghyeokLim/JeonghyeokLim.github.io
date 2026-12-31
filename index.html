@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="assets/styles.css" />
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/msc-media.css" />
-  <script defer src="assets/script.js"></script>
-  <link rel="stylesheet" href="assets/gait.css?v=7" />
+  <script defer src="assets/script.js?v=8"></script>
+  <link rel="stylesheet" href="assets/gait.css?v=8" />
   <script defer src="assets/three.min.js"></script>
-  <script defer src="assets/gait.js?v=7"></script>
+  <script defer src="assets/gait.js?v=8"></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,8 +25,8 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#about">About</a>
         <a href="#news">News</a>
-        <a href="#publications">Publications</a>
         <a href="#projects">Projects</a>
+        <a href="#publications">Publications</a>
         <a href="cv.html">CV</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -60,8 +60,8 @@
           My research interests include learning-based robot control, humanoid motion, and autonomous systems.</span>
         </p>
         <div class="intro-links">
-          <a class="button primary" href="#publications">Publications</a>
-          <a class="button secondary" href="#projects">Projects</a>
+          <a class="button primary" href="#projects">Projects</a>
+          <a class="button secondary" href="#publications">Publications</a>
           <a class="button secondary" href="https://github.com/JeonghyeokLim" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
@@ -158,35 +158,83 @@
       </div>
     </section>
 
-    <section id="publications" class="section container">
-      <div class="section-title compact-title"><h2>Publications</h2></div>
-
+    <section id="projects" aria-label="Projects">
       <div class="study" hidden>
         <div class="lab">
-          <nav aria-label="Research demonstrations">
-            <button>ADP</button><button>PBF</button><button>PhysBridge</button><button>MSC</button>
-            <a href="#papers">All papers ↓</a>
-          </nav>
-          <div class="triptych">
-            <div class="experiment">
-              <video muted loop playsinline controls preload="none" aria-label="Hardware experiment"></video>
-              <div>Hardware experiment</div>
-            </div>
-            <div class="viewport">
-              <canvas tabindex="0"></canvas>
-              <div class="instruction"></div>
-            </div>
-            <div class="insight">
-              <h3></h3><p></p><a>View paper ↓</a>
-            </div>
+          <div class="viewport">
+            <canvas tabindex="0"></canvas>
+            <div class="instruction"></div>
           </div>
-          <div class="transport">
-            <button class="pause">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Scene time">
-            <button class="restart">Reset</button>
+          <aside class="experiment">
+            <div class="eyebrow">Project highlights</div>
+            <h3></h3>
+            <p></p>
+            <a>View paper →</a>
+            <video muted loop playsinline preload="none" aria-label="Hardware experiment"></video>
+            <nav aria-label="Research demonstrations">
+              <button class="prev" aria-label="Previous study">←</button>
+              <div class="dots">
+                <button aria-label="ADP"></button><button aria-label="PBF"></button>
+                <button aria-label="PhysBridge"></button><button aria-label="MSC"></button>
+              </div>
+              <button class="next" aria-label="Next study">→</button>
+            </nav>
+          </aside>
+          <aside class="insight">
+            <div class="eyebrow"></div>
+            <h3></h3>
+            <p></p>
+            <p class="method"></p>
+            <a class="detail"></a>
+            <div class="foot"><button class="motion"></button><a href="#publications">All papers ↓</a></div>
+          </aside>
+        </div>
+      </div>
+      <div class="fallback section section-muted">
+      <div class="container">
+        <div class="section-title compact-title"><h2>Projects</h2></div>
+
+        <div class="project-category">
+          <h3>Humanoid</h3>
+          <div class="project-grid">
+            <a class="project-card" href="projects/humanoid-motor-primitives.html">
+              <div class="project-cover cover-humanoid"><span>MoP</span></div>
+              <div class="project-copy">
+                <h4>Motor Primitive Learning for Humanoid Motion</h4>
+                <p>Reusable motion units and spatiotemporal composition for diverse humanoid behaviors.</p>
+                <div class="tags"><span>Humanoid</span><span>RL / IL</span><span>Motion Representation</span></div>
+                <small>Ongoing research · 2026–present</small>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="project-category">
+          <h3>AMR</h3>
+          <div class="project-grid">
+            <a class="project-card" href="projects/caster-aware-amr.html">
+              <div class="project-cover project-video-cover">
+                <video class="project-card-video" muted loop playsinline controls preload="none" aria-label="MSC project preview">
+                  <source src="assets/videos/MSC%20%EB%8F%99%EC%98%81%EC%83%81_compressed.mp4" type="video/mp4" />
+                </video>
+                <span class="project-video-badge">Looping preview</span>
+              </div>
+              <div class="project-copy">
+                <h4>Caster-Aware Control for Industrial AMRs</h4>
+                <p>Uncertainty-aware NMPC, caster-state estimation, and RL-based execution for passive-caster dynamics.</p>
+                <div class="tags"><span>AMR</span><span>NMPC</span><span>Reinforcement Learning</span></div>
+                <small>Research project · IROS 2026</small>
+              </div>
+            </a>
           </div>
         </div>
       </div>
-      <div id="papers"></div>
+      </div>
+    </section>
+
+    <section id="publications" aria-label="Publications">
+      <div id="papers" class="section container">
+      <div class="section-title compact-title"><h2>Publications</h2></div>
       <div class="publication-group">
         <h3>Conference Papers</h3>
         <article class="publication-card paper-entry" id="dsr-paper">
@@ -304,46 +352,6 @@
           </div>
         </article>
       </div>
-    </section>
-
-    <section id="projects" class="section section-muted">
-      <div class="container">
-        <div class="section-title compact-title"><h2>Projects</h2></div>
-
-        <div class="project-category">
-          <h3>Humanoid</h3>
-          <div class="project-grid">
-            <a class="project-card" href="projects/humanoid-motor-primitives.html">
-              <div class="project-cover cover-humanoid"><span>MoP</span></div>
-              <div class="project-copy">
-                <h4>Motor Primitive Learning for Humanoid Motion</h4>
-                <p>Reusable motion units and spatiotemporal composition for diverse humanoid behaviors.</p>
-                <div class="tags"><span>Humanoid</span><span>RL / IL</span><span>Motion Representation</span></div>
-                <small>Ongoing research · 2026–present</small>
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <div class="project-category">
-          <h3>AMR</h3>
-          <div class="project-grid">
-            <a class="project-card" href="projects/caster-aware-amr.html">
-              <div class="project-cover project-video-cover">
-                <video class="project-card-video" autoplay muted loop playsinline preload="metadata" aria-label="MSC project preview">
-                  <source src="assets/videos/MSC%20%EB%8F%99%EC%98%81%EC%83%81_compressed.mp4" type="video/mp4" />
-                </video>
-                <span class="project-video-badge">Looping preview</span>
-              </div>
-              <div class="project-copy">
-                <h4>Caster-Aware Control for Industrial AMRs</h4>
-                <p>Uncertainty-aware NMPC, caster-state estimation, and RL-based execution for passive-caster dynamics.</p>
-                <div class="tags"><span>AMR</span><span>NMPC</span><span>Reinforcement Learning</span></div>
-                <small>Research project · IROS 2026</small>
-              </div>
-            </a>
-          </div>
-        </div>
       </div>
     </section>
 
