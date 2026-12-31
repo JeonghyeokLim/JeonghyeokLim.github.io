@@ -1,11 +1,67 @@
 // Unitree G1 (29 DoF), from MuJoCo Menagerie. See G1-LICENSE.txt.
 // The cyclic joint samples are offline IK solutions, not captured experimental data.
 (async () => {
-  const panel = document.querySelector('.motion');
+  const panel = document.querySelector('.traveller');
   const canvas = panel.querySelector('canvas');
   const story = document.querySelector('.story');
-  const hint = panel.querySelector('.hint');
-  if (!window.THREE || !window.DecompressionStream) return;
+  const frame = story.querySelector('.sequence');
+  const cover = story.querySelector('.cover');
+  const profile = story.querySelector('.biography');
+  const about = document.querySelector('.site-nav a[href="#about"]');
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.site-nav a.active').forEach(a=>a.classList.remove('active'));
+    }
+    about?.classList.toggle('active',entry.isIntersecting);
+  }, {rootMargin:'-35% -40% -55% -40%'}).observe(profile);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = x => Math.max(0, Math.min(1,x));
+  let rigDraw, rigResize, width, span, lead, trail, header, raf=0;
+  function position() {
+    raf=0;
+    if (reduced.matches) return;
+    // Both the HTML edge and the hands move in the same screen-space coordinate system.
+    const y = Math.max(0,header-story.getBoundingClientRect().top);
+    const progress = clamp((y-lead)/span);
+    const dx = width * progress;
+    const lift = Math.min(y,lead);
+    const shift = 'translate3d('+dx+'px,'+(-lift)+'px,0)';
+    cover.style.transform=shift;
+    panel.style.transform=shift;
+    const dy = Math.min(trail,Math.max(0,y-lead-span));
+    profile.style.transform='translate3d('+(dx-width)+'px,'+(-dy)+'px,0)';
+    cover.inert = progress>.58;
+    profile.inert = progress<.58;
+    if (rigDraw && progress<1 && !canvas.hidden) rigDraw(dx);
+  }
+  function layout() {
+    story.classList.toggle('pinned',!reduced.matches);
+    if(reduced.matches) {
+      story.style.height='';
+      story.style.setProperty('--destination',cover.offsetHeight+'px');
+      for(const el of [cover,panel,profile]) {el.style.transform='';el.inert=false}
+      return;
+    }
+    header = parseFloat(getComputedStyle(frame).top);
+    width=frame.clientWidth;
+    // Let tall content scroll to its last line before moving the whole page sideways.
+    lead=Math.max(0,cover.offsetHeight-frame.clientHeight);
+    trail=Math.max(0,profile.offsetHeight-frame.clientHeight);
+    span=Math.round(Math.max(0.93*frame.clientHeight,.84*width));
+    story.style.height=(frame.clientHeight+lead+span+trail)+'px';
+    story.style.setProperty('--destination',(lead+span)+'px');
+    rigResize?.();
+    position();
+  }
+  function request() { if(!raf) raf=requestAnimationFrame(position) }
+  addEventListener('scroll',request,{passive:true});
+  addEventListener('resize',layout);
+  reduced.addEventListener('change',layout);
+  const observer = new ResizeObserver(layout);
+  [cover,profile,frame].forEach(el=>observer.observe(el));
+  layout();
+  if (location.hash==='#about') document.getElementById('about').scrollIntoView({behavior:'instant'});
+  if (!window.THREE || !window.DecompressionStream) throw Error('3D unavailable');
   const T = window.THREE;
   const renderer = new T.WebGLRenderer({ canvas, alpha:true, antialias:true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -44,25 +100,6 @@
   sun(2,-4,5,0xfff7ed,2.4);
   sun(-3,2,2,0xffffff,3.5);
   sun(2,1,0,0x74aeff,1.3);
-  const sheet = new T.Group();
-  scene.add(sheet);
-  const box = new T.BoxGeometry(.037,.73,1.37);
-  const pane = new T.MeshPhysicalMaterial({color:0x559bff,transparent:true,opacity:.18,roughness:.24,depthWrite:false});
-  sheet.add(new T.Mesh(box,pane));
-  sheet.add(new T.LineSegments(new T.EdgesGeometry(box),new T.LineBasicMaterial({color:0x5090e6,transparent:true,opacity:.8})));
-  const ticks=[];
-  for(let k=0;k<33;k++) {
-    const z=k*.04-.64;
-    ticks.push(.019,.366,z,.019,.366-(k%4===0?.082:.032),z);
-  }
-  const marks=new T.BufferGeometry();
-  marks.setAttribute('position',new T.Float32BufferAttribute(ticks,3));
-  sheet.add(new T.LineSegments(marks,new T.LineBasicMaterial({color:0x3775d2})));
-  const grid=new T.GridHelper(8,40,0x7493b8,0x7493b8);
-  grid.rotation.x=Math.PI/2;
-  grid.material.transparent=true;
-  grid.material.opacity=.23;
-  scene.add(grid);
   // Soft contact shadows follow the actual ankle frames.
   const texture=document.createElement('canvas');
   texture.width=texture.height=128;
@@ -79,21 +116,19 @@
     return mesh;
   }
   const feet=[shadow(.38,.18),shadow(.38,.18)];
-  const shade=shadow(1.16,.84), base=shadow(.16,1.03);
+  const shade=shadow(1.16,.84);
   shade.material.opacity=.4;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp=x=>Math.max(0,Math.min(1,x));
   const turn=new T.Quaternion();
   const temp=new T.Vector3();
-  const center=new T.Vector3();
-  const measure=()=>clamp((68-story.getBoundingClientRect().top)/Math.max(1,story.offsetHeight-panel.offsetHeight));
-  let progress=measure(), target=progress, running=false, raf=0, last=0;
-  function draw(p) {
-    const distance=p*1.44;
-    const phase=((.04+3*clamp(p))%1)*(poses.length-1);
+  let scale, previous=-1;
+  rigDraw = dx => {
+    if(dx===previous) return;
+    previous=dx;
+    // Each full stride advances 0.48 m. In stance the sole stays planted on screen.
+    const phase=((.04+dx/(.48*scale))%1)*(poses.length-1);
     const i=Math.min(poses.length-2,Math.floor(phase)), f=phase-i;
     const sample=k=>poses[i][k]*(1-f)+poses[i+1][k]*f;
-    body.position.set(distance,sample(0),sample(1));
+    body.position.set(0,sample(0),sample(1));
     body.rotation.y=sample(2);
     links[0].node.position.set(0,0,0);
     links.forEach(({node,rest,axis},j)=>{
@@ -104,53 +139,22 @@
       mesh.position.set(temp.x+.035,temp.y,.003);
       mesh.material.opacity=clamp(1-(temp.z-.03545)*10);
     });
-    shade.position.set(distance,0,.001);
-    sheet.position.set(distance+.52017,0,.687);
-    base.position.set(sheet.position.x,0,.002);
-    // Dolly with the wall, retaining world-space foot contact and a stationary floor.
-    const angle=.47-.33*Math.sin(p*Math.PI);
-    center.set(distance+.235-.25*p,0,.65);
-    camera.position.set(center.x+4*Math.sin(angle),-4*Math.cos(angle),1.47);
-    camera.lookAt(center);
+    shade.position.set(0,0,.001);
     renderer.render(scene,camera);
-  }
-  function tick(now) {
-    raf=0;
-    const dt=Math.max(0,Math.min(.06,(now-last)/1000));
-    last=now;
-    const delta=target-progress;
-    progress+=Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt*13)),dt*.39);
-    if(Math.abs(target-progress)<.00008) progress=target;
-    draw(progress);
-    if(progress!==target) raf=requestAnimationFrame(tick);
-  }
-  function update() {
-    target=measure();
-    if (!running || reduced.matches || document.hidden) {
-      cancelAnimationFrame(raf);
-      raf=0;
-      progress=target;
-      return;
-    }
-    if(!raf) {last=performance.now();raf=requestAnimationFrame(tick)}
-  }
-  function resize() {
-    const w=canvas.clientWidth,h=canvas.clientHeight;
-    if(!w || !h)return;
-    const half=Math.max(.79,.79*h/w);
-    Object.assign(camera,{left:-half*w/h,right:half*w/h,top:half,bottom:-half,near:.1,far:12});
+  };
+  rigResize=()=>{
+    const w=panel.clientWidth,h=panel.clientHeight;
+    if (!w || !h) return;
+    previous=-1;
+    scale=w/1.03;
+    // Orthographic profile: the mesh's contact plane is the rightmost canvas pixel.
+    camera.position.set(0,-4,1.01);
+    camera.lookAt(0,0,.61);
+    Object.assign(camera,{left:.50165-w/scale,right:.50165,top:h/(2*scale),bottom:-h/(2*scale),near:.1,far:12});
     camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);
-    hint.hidden=reduced.matches;
-    update();
-    draw(reduced.matches?0:progress);
-    panel.querySelector('img').hidden=true;
-  }
-  resize();
-  new ResizeObserver(resize).observe(panel.querySelector('.stage'));
-  new IntersectionObserver(([entry])=>{running=entry.isIntersecting;update()}).observe(panel);
-  addEventListener('scroll',update,{passive:true});
-  document.addEventListener('visibilitychange',update);
-  reduced.addEventListener('change',resize);
-  canvas.addEventListener('webglcontextlost',()=>{panel.querySelector('img').hidden=false;canvas.hidden=true});
-})().catch(error=>console.warn('Using the static G1 view.',error));
+  };
+  canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;panel.classList.remove('ready')});
+  layout();
+  panel.classList.add('ready');
+})().catch(error=>console.warn('Using the static G1 silhouette.',error));
