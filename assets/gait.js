@@ -157,7 +157,7 @@
   const near = new IntersectionObserver(entries=>{
     if (!entries[0].isIntersecting) return;
     near.disconnect();
-    import('./study.js?v=10').then(m=>m.start({study,body,links,tex,reduced})).catch(e=>{study.hidden=true;console.warn(e)});
+    import('./study.js?v=11').then(m=>m.start({study,body,links,tex,reduced})).catch(e=>{study.hidden=true;console.warn(e)});
   },{rootMargin:'600px'});
   near.observe(study);
   study.hidden=false;

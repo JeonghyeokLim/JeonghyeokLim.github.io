@@ -124,8 +124,8 @@ function vehicle(scene,tex){
   }
   front.push({fork,tire:wheel(fork,-.065,0,.071,.052,false),s})
  }
- const goal=ring(scene,.145,0xff4269);
- const path=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineDashedMaterial({color:0xff94aa,dashSize:.06,gapSize:.05}));
+ const goal=ring(scene,.145,0xDC143C);
+ const path=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineDashedMaterial({color:0xDC143C,dashSize:.06,gapSize:.05}));
  path.frustumCulled=false;scene.add(path);
  function target(x,y){
   const k=Math.max(1,Math.abs(x)/1.14,Math.abs(y)/1.02);
@@ -241,8 +241,8 @@ export async function start({study,body,links,tex,reduced}){
   const mesh=new T.Mesh(new T.PlaneGeometry(i===2?1.22:.42,i===2?.92:.21),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
   scene.add(mesh);return mesh
  });
- const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xf62b53,.14,.15);
- arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xf62b53,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xf62b53});
+ const arrow=new T.ArrowHelper(new V(1,0,0),new V(),.65,0xDC143C,.14,.15);
+ arrow.remove(arrow.line);const shaft=disc(arrow,.022,1,0xDC143C,0,0,0);shaft.rotation.x=0;shaft.material=new T.MeshBasicMaterial({color:0xDC143C});
  scene.add(arrow);
  const axisQ=new T.Quaternion(),pt=new V(),buttons=[...study.querySelectorAll('.dots button')];
  let id=-1,clock=0,active=false,paused=reduced.matches,previous=0,raf=0,orbit=0,drag=null;

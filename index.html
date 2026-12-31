@@ -10,12 +10,12 @@
       'dark';
   </script>
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="stylesheet" href="assets/theme.css?v=10" />
+  <link rel="stylesheet" href="assets/theme.css?v=11" />
   <link rel="stylesheet" href="assets/msc-media.css" />
   <script defer src="assets/script.js?v=9"></script>
-  <link rel="stylesheet" href="assets/gait.css?v=10" />
+  <link rel="stylesheet" href="assets/gait.css?v=11" />
   <script defer src="assets/three.min.js"></script>
-  <script defer src="assets/gait.js?v=10"></script>
+  <script defer src="assets/gait.js?v=11"></script>
 </head>
 <body>
   <header class="site-header">
@@ -115,46 +115,59 @@
       <div id="about" tabindex="-1"></div>
     </div>
 
-    <section id="news" class="section section-muted">
+    <section id="news" class="section" aria-labelledby="news-title">
       <div class="container">
-        <div class="section-title compact-title"><h2>News</h2></div>
+        <div class="section-title compact-title"><h2 id="news-title">News</h2></div>
         <div class="news-list">
           <article class="news-item">
             <time datetime="2026-12-11">Dec 11, 2026</time>
-            <p><a href="#pine-paper">PINE</a> is available on <a href="https://arxiv.org/abs/2612.18951" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>RSS</em>.</p>
+            <div>
+              <h3><a href="#pine-paper">PINE</a></h3>
+              <p>Under review at RSS</p>
+            </div>
+            <a class="news-source" href="https://arxiv.org/abs/2612.18951" target="_blank" rel="noreferrer" aria-label="PINE on arXiv">arXiv <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
           <article class="news-item">
             <time datetime="2026-12-05">Dec 5, 2026</time>
-            <p><a href="#physbridge-paper">PhysBridge</a> is available on <a href="https://arxiv.org/abs/2612.09024" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>IEEE RA-L</em>.</p>
+            <div>
+              <h3><a href="#physbridge-paper">PhysBridge</a></h3>
+              <p>Under review at IEEE RA-L</p>
+            </div>
+            <a class="news-source" href="https://arxiv.org/abs/2612.09024" target="_blank" rel="noreferrer" aria-label="PhysBridge on arXiv">arXiv <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
           <article class="news-item">
             <time datetime="2026-12-01">Dec 1, 2026</time>
-            <p><a href="#pbf-paper">Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain</a> is available on <a href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>IEEE RA-L</em>.</p>
+            <div>
+              <h3><a href="#pbf-paper">Persistent Belief Filtering</a></h3>
+              <p>Under review at IEEE RA-L</p>
+            </div>
+            <a class="news-source" href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer" aria-label="Persistent Belief Filtering on arXiv">arXiv <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
           <article class="news-item">
             <time datetime="2026-10">Oct 2026</time>
-            <p><a href="#dsr-paper">Learning Humanoid Locomotion via Disentangled State Reconstruction</a> was presented at <em>ICCAS 2026</em>. <a href="https://ieeexplore.ieee.org/document/11813658/" target="_blank" rel="noreferrer">IEEE Xplore</a></p>
+            <div>
+              <h3><a href="#dsr-paper">Learning Humanoid Locomotion via Disentangled State Reconstruction</a></h3>
+              <p>Presented at ICCAS 2026</p>
+            </div>
+            <a class="news-source" href="https://ieeexplore.ieee.org/document/11813658/" target="_blank" rel="noreferrer" aria-label="Learning Humanoid Locomotion via Disentangled State Reconstruction on IEEE Xplore">IEEE Xplore <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
           <article class="news-item">
             <time datetime="2026-07-03">Jul 3, 2026</time>
-            <p><a href="#adp-paper">ADP</a> is available on <a href="https://arxiv.org/abs/2607.03454" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>ICRA 2027</em>.</p>
+            <div>
+              <h3><a href="#adp-paper">ADP</a></h3>
+              <p>Under review at ICRA 2027</p>
+            </div>
+            <a class="news-source" href="https://arxiv.org/abs/2607.03454" target="_blank" rel="noreferrer" aria-label="ADP on arXiv">arXiv <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
           <article class="news-item">
             <time datetime="2026-06-21">Jun 21, 2026</time>
             <div>
-              <p>
-                Our paper on
-                <a href="#msc-paper">MSC: Multi-Stage Caster-aware Control Framework with Uncertainty-Aware NMPC and RL-based Execution Layer</a>
-                was accepted to <em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) 2026</em>.
-              </p>
-              <p class="news-authors">
-                Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim</strong><sup>*</sup>,
-                Keun Ha Choi<sup>†</sup>, and Kyung-Soo Kim<sup>†</sup>
-              </p>
+              <h3><a href="#msc-paper">MSC: Multi-Stage Caster-aware Control</a></h3>
+              <p>Accepted at IROS 2026</p>
             </div>
+            <a class="news-source" href="https://ieeexplore.ieee.org/document/11777298/" target="_blank" rel="noreferrer" aria-label="MSC: Multi-Stage Caster-aware Control on IEEE Xplore">IEEE Xplore <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
           </article>
         </div>
-        <p class="author-note"><sup>*</sup> Equal contribution (co-first authors). <sup>†</sup> Corresponding authors.</p>
       </div>
     </section>
 
