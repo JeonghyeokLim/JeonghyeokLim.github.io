@@ -16,8 +16,9 @@
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/msc-media.css" />
   <script defer src="assets/script.js"></script>
-  <link rel="stylesheet" href="assets/gait.css" />
-  <script defer src="assets/gait.js"></script>
+  <link rel="stylesheet" href="assets/gait.css?v=2" />
+  <script defer src="assets/three.min.js"></script>
+  <script defer src="assets/gait.js?v=2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -45,6 +46,15 @@
   </header>
 
   <main id="top">
+    <div class="story container">
+      <figure class="motion" aria-label="Unitree G1 wall push, an interactive kinematic animation">
+        <div class="stage">
+          <img src="assets/g1-poster.webp" alt="Unitree G1 humanoid pushing a translucent wall" />
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <figcaption><span>Unitree G1</span><span class="hint" hidden>Scroll to move ↓</span></figcaption>
+      </figure>
+      <div class="story-copy">
     <section class="intro container">
       <div class="intro-text">
         <p class="label">ROBOTICS · CONTROL · LEARNING</p>
@@ -62,15 +72,6 @@
           <a class="button secondary" href="https://github.com/JeonghyeokLim" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
-      <figure class="motion" hidden>
-        <figcaption>Humanoid gait <span>Illustration</span></figcaption>
-        <canvas width="960" height="672" role="img" aria-label="Illustrated humanoid walking cycle with earlier poses trailing behind"></canvas>
-        <div class="transport">
-          <button type="button" id="play-gait">Play</button>
-          <input type="range" min="0" max="1000" value="0" aria-label="Gait cycle position">
-          <output aria-live="off">0%</output>
-        </div>
-      </figure>
     </section>
 
     <section id="about" class="section container">
@@ -132,12 +133,12 @@
             <p><a href="#pbf-paper">Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain</a> is available on <a href="https://arxiv.org/abs/2612.02168" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>IEEE RA-L</em>.</p>
           </article>
           <article class="news-item">
-            <time datetime="2026-07-03">Jul 3, 2026</time>
-            <p><a href="#adp-paper">ADP</a> is available on <a href="https://arxiv.org/abs/2607.03454" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>ICRA 2027</em>.</p>
+            <time datetime="2026-10">Oct 2026</time>
+            <p><a href="#dsr-paper">Learning Humanoid Locomotion via Disentangled State Reconstruction</a> was presented at <em>ICCAS 2026</em>. <a href="https://ieeexplore.ieee.org/document/11813658/" target="_blank" rel="noreferrer">IEEE Xplore</a></p>
           </article>
           <article class="news-item">
-            <time datetime="2026">2026</time>
-            <p><a href="#dsr-paper">Learning Humanoid Locomotion via Disentangled State Reconstruction</a> was accepted at <em>ICCAS 2026</em>.</p>
+            <time datetime="2026-07-03">Jul 3, 2026</time>
+            <p><a href="#adp-paper">ADP</a> is available on <a href="https://arxiv.org/abs/2607.03454" target="_blank" rel="noreferrer">arXiv</a> and under review at <em>ICRA 2027</em>.</p>
           </article>
           <article class="news-item">
             <time datetime="2026-06-21">Jun 21, 2026</time>
@@ -158,6 +159,8 @@
       </div>
     </section>
 
+      </div>
+    </div>
     <section id="publications" class="section container">
       <div class="section-title compact-title"><h2>Publications</h2></div>
 
@@ -166,15 +169,14 @@
       <div class="publication-group">
         <h3>Conference Papers</h3>
         <article class="publication-card paper-entry" id="dsr-paper">
-          <div class="paper-meta"><span>ICCAS 2026</span><small>Accepted</small></div>
+          <div class="paper-meta"><span>ICCAS 2026</span><small>Published</small></div>
           <div class="publication-content">
             <h4>Learning Humanoid Locomotion via Disentangled State Reconstruction</h4>
             <p class="authors">Seokju Lee, <strong>Jeonghyeok Lim</strong>, Jeongtae Lee, Jeonguk Kang, Seungho Han, Dongil Park, and Kyung-Soo Kim</p>
-            <p class="venue"><em>26th International Conference on Control, Automation and Systems, 2026</em></p>
+            <p class="venue"><em>26th International Conference on Control, Automation and Systems, October 2026, pp. 1457–1462</em></p>
             <div class="publication-links">
               <details class="abstract-toggle"><summary>Summary</summary><p>The controller estimates body motion from recent observations and terrain properties from a longer history. Separating these time scales helps a humanoid walk on surfaces with irregular or intermittent contact.</p></details>
-              
-              
+              <a href="https://ieeexplore.ieee.org/document/11813658/" target="_blank" rel="noreferrer">IEEE Xplore</a>
             </div>
           </div>
         </article>
@@ -190,7 +192,7 @@
               Jinho Park<sup>*</sup>, Jeongtae Lee<sup>*</sup>, <strong>Jeonghyeok Lim</strong><sup>*</sup>,
               Keun Ha Choi<sup>†</sup>, and Kyung-Soo Kim<sup>†</sup>
             </p>
-            <p class="venue"><em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2026</em></p>
+            <p class="venue"><em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2026, pp. 10480–10487</em></p>
             <div class="publication-links">
               <details class="abstract-toggle">
                 <summary>[Abs]</summary>
@@ -198,7 +200,7 @@
                   Freely swiveling casters are widely adopted in industrial AMRs/SDVs for their mechanical simplicity and load capacity. However, caster misalignment during low-speed or high-curvature maneuvers induces strong contact nonlinearities, widening the planning-execution gap between commanded (v, ω) and realized motion. Existing caster-aware strategies are highly sensitive to state-estimation reliability, causing unstable execution in uncertain transition regimes. To address this, we present Multi-Stage Caster-aware Control (MSC), a planning-execution integrated hierarchical framework featuring two core mechanisms. First, an uncertainty-aware NMPC (CU-MPC) dynamically schedules caster-aware costs and input regularization using predictive uncertainty to suppress overly aggressive maneuvers. Second, a reinforcement learning-based execution layer estimates and predicts caster states under partial observability, transforming high-level velocity commands into physically executable wheel speeds adapted to current contact conditions. Validations in Isaac Sim and real robots demonstrate that MSC offers a clear comparative advantage over existing decoupled compensation approaches by significantly improving caster-state estimation accuracy, minimizing misalignment, and enhancing tracking robustness in caster-sensitive maneuvers.
                 </p>
               </details>
-              <span class="disabled-link">[Paper — coming soon]</span>
+              <a href="https://ieeexplore.ieee.org/document/11777298/" target="_blank" rel="noreferrer">IEEE Xplore</a> <a href="https://arxiv.org/abs/2610.16199" target="_blank" rel="noreferrer">arXiv:2610.16199</a> <a href="https://arxiv.org/pdf/2610.16199" target="_blank" rel="noreferrer">PDF</a>
               <a href="projects/caster-aware-amr.html">[Website]</a>
             </div>
           </div>
@@ -339,6 +341,7 @@
   <footer>
     <div class="container footer-inner">
       <span>© <span id="year"></span> Jeonghyeok Lim</span>
+      <span>G1 model by <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1" target="_blank" rel="noreferrer">Unitree Robotics</a> · <a href="assets/G1-LICENSE.txt" target="_blank" rel="noreferrer">License</a></span>
       <a href="#top">Back to top</a>
     </div>
   </footer>
